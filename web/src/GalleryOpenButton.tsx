@@ -83,6 +83,26 @@ const GalleryOpenButton = () => {
         </>);
     };
 
+    const galleryIcon = (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6, verticalAlign: -2 }}>
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+    );
+    const darkBtn = {
+        borderRadius: 6,
+        height: 32,
+        padding: '0 12px',
+        fontWeight: 500,
+        fontSize: 13,
+        background: '#1f1f23',
+        borderColor: '#3f3f46',
+        color: '#d4d4d8',
+        boxShadow: 'none',
+    };
+
     if (settings.floatingButton) {
         // Floating, movable button
         return (
@@ -139,55 +159,33 @@ const GalleryOpenButton = () => {
                 />
                 <Button
                     id="comfy-ui-gallery-open-button"
-                    type={"primary"}
-                    style={{ minWidth: 120 }}
+                    style={{ minWidth: 120, ...darkBtn }}
                     onClick={() => {
                         if (!loading) setOpen(true);
                     }}
                     disabled={loading}
                     loading={loading}
                 >
+                    {galleryIcon}
                     {settings.buttonLabel || 'Open Gallery'}
                 </Button>
             </div>
         );
     }
-    // Not floating — subtle topbar-style button; optional custom accent color
-    const accent = (settings.buttonColor || '').trim();
-    const contrastText = (hex: string) => {
-        const m = hex.replace('#', '');
-        if (!/^[0-9a-fA-F]{6}$/.test(m)) return '#ffffff';
-        const r = parseInt(m.slice(0, 2), 16) / 255;
-        const g = parseInt(m.slice(2, 4), 16) / 255;
-        const b = parseInt(m.slice(4, 6), 16) / 255;
-        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        return lum > 0.5 ? '#1f1f1f' : '#ffffff';
-    };
-    const customStyle = accent
-        ? {
-            background: accent,
-            borderColor: accent,
-            color: contrastText(accent),
-        }
-        : {};
     return (<>
         <Button
             id="comfy-ui-gallery-open-button"
-            type={accent ? "primary" : "default"}
             onClick={() => {
                 if (!loading) setOpen(true);
             }}
             disabled={loading}
             loading={loading}
             style={{
-                borderRadius: 6,
-                height: 32,
-                padding: '0 12px',
-                fontWeight: 600,
-                ...customStyle,
+                ...darkBtn,
             }}
         >
-            🖼️ {settings.buttonLabel || 'Gallery'}
+            {galleryIcon}
+            {settings.buttonLabel || 'Gallery'}
         </Button>
     </>);
 };

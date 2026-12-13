@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flex, AutoComplete, Button, Segmented, Modal, message, Popconfirm } from 'antd';
 import { CloseSquareFilled, DoubleLeftOutlined, DoubleRightOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useGalleryContext } from './GalleryContext';
@@ -18,8 +18,17 @@ const GalleryHeader = () => {
         setOpen,
         selectedImages, setSelectedImages,
         siderCollapsed, setSiderCollapsed,
-        imagesUrlsLists, refreshAsync
+        imagesDetailsList, refreshAsync
     } = useGalleryContext();
+
+    // Raw image.url values — selectedImages stores urls WITHOUT BASE_PATH
+    // (same convention as ImageCard and the sidebar folder select-all).
+    const selectableUrls = useMemo(() =>
+        imagesDetailsList
+            .filter(image => image.type === "image" || image.type === "media" || image.type === "audio" || image.type === "3d")
+            .map(image => image.url),
+        [imagesDetailsList]
+    );
 
     const [search, setSearch] = useState("");
     const [showClose, setShowClose] = useState(false);
@@ -95,14 +104,14 @@ const GalleryHeader = () => {
                     size={"middle"}
                     className="selectedImagesActionButton"
                     onClick={() => {
-                        if (imagesUrlsLists.length > 0 && selectedImages.length === imagesUrlsLists.length) {
+                        if (selectableUrls.length > 0 && selectedImages.length === selectableUrls.length) {
                             setSelectedImages([]);
                         } else {
-                            setSelectedImages([...imagesUrlsLists]);
+                            setSelectedImages(selectableUrls);
                         }
                     }}
                 >
-                    {selectedImages.length > 0 && selectedImages.length === imagesUrlsLists.length ? "Deselect All" : "Select All"}
+                    {selectedImages.length > 0 && selectedImages.length === selectableUrls.length ? "Deselect All" : "Select All"}
                 </Button>
                 <Button
                     size={"middle"}
