@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flex, AutoComplete, Button, Segmented, Modal, message, Popconfirm } from 'antd';
-import { CloseSquareFilled, DoubleLeftOutlined, DoubleRightOutlined, ReloadOutlined } from '@ant-design/icons';
+import { CloseSquareFilled, DoubleLeftOutlined, DoubleRightOutlined, FullscreenExitOutlined, FullscreenOutlined, ReloadOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
 import { useGalleryContext } from './GalleryContext';
 import { useDebounce, useCountDown } from 'ahooks';
 import Typography from 'antd/es/typography/Typography';
@@ -18,6 +18,8 @@ const GalleryHeader = () => {
         setOpen,
         selectedImages, setSelectedImages,
         siderCollapsed, setSiderCollapsed,
+        maximized, setMaximized,
+        settings, setSettings,
         imagesDetailsList, refreshAsync
     } = useGalleryContext();
 
@@ -100,6 +102,26 @@ const GalleryHeader = () => {
                 >
                     {siderCollapsed ? <DoubleRightOutlined /> : <DoubleLeftOutlined />}
                 </Button>
+                <Button
+                    size="middle"
+                    icon={maximized ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+                    onClick={() => setMaximized((prev: boolean) => !prev)}
+                    title={maximized ? "Exit fullscreen" : "Fullscreen"}
+                />
+                <Button
+                    size="middle"
+                    icon={<ZoomOutOutlined />}
+                    disabled={(settings.thumbSize ?? 350) <= 150}
+                    onClick={() => setSettings({ ...settings, thumbSize: Math.max(150, (settings.thumbSize ?? 350) - 50) })}
+                    title="Smaller thumbnails"
+                />
+                <Button
+                    size="middle"
+                    icon={<ZoomInOutlined />}
+                    disabled={(settings.thumbSize ?? 350) >= 700}
+                    onClick={() => setSettings({ ...settings, thumbSize: Math.min(700, (settings.thumbSize ?? 350) + 50) })}
+                    title="Larger thumbnails"
+                />
                 <Button 
                     size={"middle"}
                     className="selectedImagesActionButton"

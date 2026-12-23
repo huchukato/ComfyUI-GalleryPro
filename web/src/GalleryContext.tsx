@@ -43,6 +43,7 @@ export interface SettingsState {
     scanExtensions: string[];
     imageThumbFit: 'width' | 'height';
     videoThumbFit: 'width' | 'height';
+    thumbSize: number;
     deduplicateSymlinks: boolean;
 }
 
@@ -62,6 +63,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
     scanExtensions: ['png', 'jpg', 'jpeg', 'webp', 'mp4', 'gif', 'webm', 'mov', 'wav', 'mp3', 'm4a', 'flac', 'obj', 'glb', 'gltf', 'fbx', 'stl', 'usd', 'usdz'],
     imageThumbFit: 'width',
     videoThumbFit: 'height',
+    thumbSize: 350,
     deduplicateSymlinks: true,
 };
 export const STORAGE_KEY = 'comfy-ui-gallery-settings';
@@ -108,6 +110,8 @@ export interface GalleryContextType {
     setSelectedImages: React.Dispatch<React.SetStateAction<string[]>>;
     siderCollapsed: boolean;
     setSiderCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+    maximized: boolean;
+    setMaximized: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const GalleryContext = createContext<GalleryContextType | undefined>(undefined);
@@ -124,6 +128,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     const [previewingVideo, setPreviewingVideo] = useState<string | undefined>(undefined);
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [siderCollapsed, setSiderCollapsed] = useState(true);
+    const [maximized, setMaximized] = useState(false);
     const size = useSize(document.querySelector('body'));
     const imagesBoxSize = useSize(document.querySelector('#imagesBox'));
     const { data, error, loading, runAsync, mutate, refresh, refreshAsync } = useRequest(getImages, { manual: true });
@@ -374,6 +379,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         setSelectedImages,
         siderCollapsed,
         setSiderCollapsed,
+        maximized,
+        setMaximized,
     }), [
         currentFolder,
         searchFileName,
@@ -404,6 +411,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         setSelectedImages,
         siderCollapsed,
         setSiderCollapsed,
+        maximized,
+        setMaximized,
     ]);
 
     return <GalleryContext.Provider

@@ -2,7 +2,7 @@ import React, { useMemo, useCallback, useEffect, useRef } from 'react';
 import { Empty, Image, Spin } from 'antd';
 import { AutoSizer } from 'react-virtualized';
 import { FixedSizeGrid } from 'react-window';
-import ImageCard, { ImageCardHeight, ImageCardWidth } from './ImageCard';
+import ImageCard from './ImageCard';
 import { useGalleryContext } from './GalleryContext';
 import { MetadataView } from './MetadataView';
 import { ModelViewer } from './ModelViewer';
@@ -29,6 +29,9 @@ const GalleryImageGrid = () => {
         loading
     } = useGalleryContext();
     const containerRef = useRef<HTMLDivElement>(null);
+    const thumbSize = settings.thumbSize ?? 350;
+    const cardWidth = thumbSize;
+    const cardHeight = Math.round(thumbSize * 450 / 350);
     const imagesDetailsList = useMemo(() => {
         let list: FileDetails[] = Object.values(data?.folders?.[currentFolder] ?? []);
         if (searchFileName && searchFileName.trim() !== "") {
@@ -103,7 +106,7 @@ const GalleryImageGrid = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: `calc(${gridSize.columnCount} * ${ImageCardWidth + 16}px)`,
+                        width: `calc(${gridSize.columnCount} * ${cardWidth + 16}px)`,
                         gridColumn: `span ${gridSize.columnCount}`,
                         background: 'transparent',
                         padding: 0,
@@ -193,10 +196,10 @@ const GalleryImageGrid = () => {
 
     useEffect(() => {
         const { width, height } = autoSizer;
-        const columnCount = Math.max(1, Math.floor(width / (ImageCardWidth + 16)));
+        const columnCount = Math.max(1, Math.floor(width / (cardWidth + 16)));
         const rowCount = Math.ceil(imagesDetailsList.length / columnCount);
         setGridSize({ width, height, columnCount, rowCount });
-    }, [autoSizer.width, autoSizer.height, imagesDetailsList.length]);
+    }, [autoSizer.width, autoSizer.height, imagesDetailsList.length, cardWidth]);
 
     useEffect(() => {
         const grid = document.querySelector(".grid-element");
@@ -410,8 +413,8 @@ const GalleryImageGrid = () => {
                                 <FixedSizeGrid
                                     columnCount={gridSize.columnCount}
                                     rowCount={gridSize.rowCount}
-                                    columnWidth={ImageCardWidth + 16}
-                                    rowHeight={ImageCardHeight + 16}
+                                    columnWidth={cardWidth + 16}
+                                    rowHeight={cardHeight + 16}
                                     width={width}
                                     height={height}
                                     className={"grid-element"}

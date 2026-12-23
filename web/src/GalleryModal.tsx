@@ -1,7 +1,7 @@
 import Modal from 'antd/es/modal/Modal';
 import Layout from 'antd/es/layout/layout';
 import Sider from 'antd/es/layout/Sider';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGalleryContext } from './GalleryContext';
 import GalleryHeader from './GalleryHeader';
 import GallerySidebar from './GallerySidebar';
@@ -10,13 +10,19 @@ import GallerySettingsModal from './GallerySettingsModal';
 import { BASE_Z_INDEX } from './ComfyAppApi';
 
 const GalleryModal = () => {
-    const { open, setOpen, size, showSettings, siderCollapsed, setSiderCollapsed } = useGalleryContext();
+    const { open, setOpen, size, showSettings, siderCollapsed, setSiderCollapsed, maximized } = useGalleryContext();
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const dragging = useRef(false);
+
+    // Reset the drag offset when switching to fullscreen so the modal is centered.
+    useEffect(() => {
+        if (maximized) setOffset({ x: 0, y: 0 });
+    }, [maximized]);
 
     // Drag the whole modal by its title bar — skip clicks on interactive
     // elements so the search box, buttons and sort control keep working.
     const onHeaderMouseDown = (e: React.MouseEvent) => {
+        if (maximized) return;
         const target = e.target as HTMLElement;
         if (target.closest('button, input, a, .ant-segmented, .ant-select, .ant-popconfirm, [role="button"]')) {
             return;
@@ -57,11 +63,16 @@ const GalleryModal = () => {
             afterOpenChange={setOpen}
             onOk={() => setOpen(false)}
             onCancel={() => setOpen(false)}
-            width={Math.floor((size?.width || 1440) * 0.6)}
+            width={maximized ? '100vw' : Math.floor((size?.width || 1440) * 0.6)}
             footer={null}
             mask={false}
             styles={{
-                content: {
+                content: maximized ? {
+                    resize: 'none',
+                    overflow: 'hidden',
+                    height: '100vh',
+                    borderRadius: 0,
+                } : {
                     resize: 'both',
                     overflow: 'hidden',
                     minWidth: 480,

@@ -10,7 +10,7 @@ import { useGalleryContext } from './GalleryContext';
 import { BASE_PATH } from './ComfyAppApi';
 import { use3DThumbnail } from './GlobalModelRenderer';
 
-const ImageCard3DThumbnail = ({ image, onClick }: { image: FileDetails, onClick: () => void }) => {
+const ImageCard3DThumbnail = ({ image, onClick, width = ImageCardWidth }: { image: FileDetails, onClick: () => void, width?: number }) => {
     const typeMatch = image.url.match(/\.([^.]+)$/);
     const type = typeMatch ? typeMatch[1].toLowerCase() : '';
     const thumbnail = use3DThumbnail(`${BASE_PATH}${image.url}`, type);
@@ -21,7 +21,7 @@ const ImageCard3DThumbnail = ({ image, onClick }: { image: FileDetails, onClick:
                 <img
                     style={{
                         objectFit: "cover",
-                        maxWidth: ImageCardWidth,
+                        maxWidth: width,
                         width: '100%',
                         height: '100%',
                         userSelect: 'none',
@@ -76,6 +76,8 @@ function ImageCard({
     onVideoClick: (imageName: string | undefined) => void;
 }) {
     const { settings, selectedImages, setSelectedImages, setPreviewingVideo } = useGalleryContext();
+    const cardWidth = settings.thumbSize ?? ImageCardWidth;
+    const cardHeight = Math.round(cardWidth * ImageCardHeight / ImageCardWidth);
     const dragRef = useRef<HTMLDivElement>(null);
     const [dragging, setDragging] = useState(false);
     const draggedFile = useRef<{ url: string; file: File | null }>({ url: '', file: null });
@@ -170,8 +172,8 @@ function ImageCard({
             className='image-card'
             ref={dragRef}
             style={{
-                width: ImageCardWidth,
-                height: ImageCardHeight,
+                width: cardWidth,
+                height: cardHeight,
                 borderRadius: 8,
                 overflow: "hidden",
                 margin: "15px",
@@ -194,8 +196,8 @@ function ImageCard({
                     style={{
                         objectFit: "cover",
                         ...(settings.imageThumbFit === 'height'
-                            ? { maxHeight: ImageCardHeight, width: 'auto', maxWidth: '100%' }
-                            : { maxWidth: ImageCardWidth, width: '100%', height: 'auto' }),
+                            ? { maxHeight: cardHeight, width: 'auto', maxWidth: '100%' }
+                            : { maxWidth: cardWidth, width: '100%', height: 'auto' }),
                         userSelect: 'none',
                         cursor: 'grab',
                     }}
@@ -234,7 +236,7 @@ function ImageCard({
                     />
                 </div>
             </>) : image.type === "3d" ? (
-                <ImageCard3DThumbnail image={image as any} onClick={() => {
+                <ImageCard3DThumbnail image={image as any} width={cardWidth} onClick={() => {
                     try { setPreviewingVideo(undefined); } catch { }
                     document.getElementById(image.url)?.click();
                 }} />
@@ -242,8 +244,8 @@ function ImageCard({
                 <video
                     style={{
                         ...(settings.videoThumbFit === 'height'
-                            ? { maxHeight: ImageCardHeight }
-                            : { maxWidth: ImageCardWidth }),
+                            ? { maxHeight: cardHeight }
+                            : { maxWidth: cardWidth }),
                         cursor: "pointer"
                     }}
                     src={`${BASE_PATH}${image.url}`}
