@@ -148,4 +148,12 @@ def _scan_for_images(full_base_path, base_path, include_subfolders, allowed_exte
                 except Exception as e:
                     print(f"Gallery Node: Error in metadata thread for {filename}: {e}")
 
+    # Drop entries for files deleted mid-scan (between Phase 1 listing and now)
+    for folder_key, folder_content in folders_data.items():
+        rel = os.path.relpath(folder_key, base_path)
+        dir_path = full_base_path if rel == "." else os.path.join(full_base_path, rel)
+        for filename in list(folder_content.keys()):
+            if not os.path.exists(os.path.join(dir_path, filename)):
+                del folder_content[filename]
+
     return folders_data, changed

@@ -208,6 +208,7 @@ const GalleryHeader = () => {
                             if (deleted > 0) {
                                 message.success(`Deleted ${deleted} image(s).`);
                                 setSelectedImages([]);
+                                refreshAsync();
                             } else {
                                 message.error(`Failed to delete images.`);
                             }

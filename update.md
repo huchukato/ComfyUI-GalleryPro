@@ -1,5 +1,12 @@
 # Update Log
 
+## 2.7.6
+
+- Fix deleted files reappearing in the gallery: scan results no longer keep ghost entries for files removed mid-scan, and the UI refreshes right after a delete batch
+- Fix watchdog tracking drift: filesystem events arriving during a running scan now queue a follow-up rescan instead of being dropped
+- Fix `use_polling_observer` setting selecting the wrong observer implementation
+- Fix delete endpoint returning 500 instead of 403 for paths outside the gallery root
+
 ## 2.7.5
 
 - Gallery fullscreen: new toggle in the header expands the gallery to the whole viewport (drag and resize disabled while maximized)

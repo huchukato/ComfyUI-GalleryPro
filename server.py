@@ -245,7 +245,11 @@ async def delete_image(request):
             return web.Response(status=404, text=f"File not found: {full_image_path}")
         real_full_path = os.path.realpath(full_image_path)
         real_static_dir = os.path.realpath(static_dir)
-        if not os.path.commonpath([real_full_path, real_static_dir]) == real_static_dir:
+        try:
+            inside = os.path.commonpath([real_full_path, real_static_dir]) == real_static_dir
+        except ValueError:
+            inside = False
+        if not inside:
             return web.Response(status=403, text="Access denied: File outside of static directory")
         os.remove(full_image_path)
         return web.Response(text=f"Image deleted: {image_url}")

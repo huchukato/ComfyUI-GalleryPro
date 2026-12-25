@@ -24,6 +24,7 @@ class GalleryEventHandler(PatternMatchingEventHandler):
         self.processed_events = {}
         self.result_queue = queue.Queue()  # Queue for results.
         self.running_scan = False # Flag to avoid multiple scans at the same time
+        self.pending_rescan = False # Set when events arrive during a running scan
         self.extensions = extensions
         self.deduplicate_symlinks = deduplicate_symlinks
         self.last_known_folders = {} # Ensure last_known_folders is initialized empty
@@ -68,7 +69,8 @@ class GalleryEventHandler(PatternMatchingEventHandler):
     def rescan_and_send_changes(self):
         """Rescans, detects changes, sends updates, now thread-safe."""
         if self.running_scan:
-            gallery_log("Another scan is running, skipping")
+            gallery_log("Another scan is running, marking pending rescan")
+            self.pending_rescan = True
             return
 
         self.running_scan = True  # Set the flag.
@@ -119,6 +121,9 @@ class GalleryEventHandler(PatternMatchingEventHandler):
 
             finally:
                 self.running_scan = False #Clear flag in all cases
+                if self.pending_rescan:
+                    self.pending_rescan = False
+                    self.rescan_and_send_changes()
 
         # Start the scan in a separate thread.
         scan_thread = threading.Thread(target=thread_target)
@@ -140,9 +145,9 @@ class FileSystemMonitor:
         self.extensions = extensions
         self.deduplicate_symlinks = deduplicate_symlinks
         if use_polling_observer:
-            self.observer = Observer()
-        else:
             self.observer = PollingObserver()
+        else:
+            self.observer = Observer()
 
         # Generate patterns from extensions if provided
         if self.extensions:
