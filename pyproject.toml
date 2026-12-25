@@ -1,7 +1,7 @@
 [project]
 name = "ComfyUI-GalleryPro"
 description = "Real-time Gallery for ComfyUI with image metadata inspection. Support for images and video."
-version = "2.7.6"
+version = "2.7.7"
 license = {file = "LICENSE"} 
 
 [project.urls]

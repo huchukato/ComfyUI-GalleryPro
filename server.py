@@ -243,10 +243,9 @@ async def delete_image(request):
         full_image_path = os.path.normpath(os.path.join(static_dir, relative_path))
         if not os.path.exists(full_image_path):
             return web.Response(status=404, text=f"File not found: {full_image_path}")
-        real_full_path = os.path.realpath(full_image_path)
-        real_static_dir = os.path.realpath(static_dir)
+        abs_static_dir = os.path.abspath(static_dir)
         try:
-            inside = os.path.commonpath([real_full_path, real_static_dir]) == real_static_dir
+            inside = os.path.commonpath([full_image_path, abs_static_dir]) == abs_static_dir
         except ValueError:
             inside = False
         if not inside:
@@ -297,15 +296,17 @@ async def move_image(request):
         if not os.path.exists(full_source_path):
             return web.Response(status=404, text=f"Source file not found: {full_source_path}")
         
-        real_source_path = os.path.realpath(full_source_path)
-        real_target_path = os.path.realpath(full_target_path)
-        real_static_dir = os.path.realpath(static_dir)
-        real_comfy_path = os.path.realpath(comfy_path)
+        abs_static_dir = os.path.abspath(static_dir)
+        abs_comfy_path = os.path.abspath(comfy_path)
 
-        if not os.path.commonpath([real_source_path, real_static_dir]) == real_static_dir or \
-            not os.path.commonpath([real_target_path, real_static_dir]) == real_static_dir or \
-            not os.path.commonpath([real_source_path, real_comfy_path]) == real_comfy_path or \
-            not os.path.commonpath([real_target_path, real_comfy_path]) == real_comfy_path:
+        try:
+            inside = os.path.commonpath([full_source_path, abs_static_dir]) == abs_static_dir and \
+                os.path.commonpath([full_target_path, abs_static_dir]) == abs_static_dir and \
+                os.path.commonpath([full_source_path, abs_comfy_path]) == abs_comfy_path and \
+                os.path.commonpath([full_target_path, abs_comfy_path]) == abs_comfy_path
+        except ValueError:
+            inside = False
+        if not inside:
             return web.Response(status=403, text="Access denied: File outside of allowed directory")
         if os.path.isdir(full_target_path):
             full_target_path = os.path.join(full_target_path, os.path.basename(full_source_path))

@@ -25,6 +25,7 @@ class GalleryEventHandler(PatternMatchingEventHandler):
         self.result_queue = queue.Queue()  # Queue for results.
         self.running_scan = False # Flag to avoid multiple scans at the same time
         self.pending_rescan = False # Set when events arrive during a running scan
+        self.initial_scan_done = False # Set by FileSystemMonitor after the first scan
         self.extensions = extensions
         self.deduplicate_symlinks = deduplicate_symlinks
         self.last_known_folders = {} # Ensure last_known_folders is initialized empty
@@ -70,6 +71,10 @@ class GalleryEventHandler(PatternMatchingEventHandler):
         """Rescans, detects changes, sends updates, now thread-safe."""
         if self.running_scan:
             gallery_log("Another scan is running, marking pending rescan")
+            self.pending_rescan = True
+            return
+        if not self.initial_scan_done:
+            gallery_log("Initial scan not done yet, marking pending rescan")
             self.pending_rescan = True
             return
 
@@ -177,9 +182,14 @@ class FileSystemMonitor:
             gallery_log("FileSystemMonitor: Starting initial background scan...")
             initial_data, _ = _scan_for_images(self.base_path, folder_name, True, self.extensions, self.deduplicate_symlinks)
             self.event_handler.last_known_folders = initial_data
+            self.event_handler.initial_scan_done = True
             gallery_log("FileSystemMonitor: Initial background scan complete.")
         except Exception as e:
+            self.event_handler.initial_scan_done = True
             gallery_log(f"FileSystemMonitor: Error during initial scan: {e}")
+        if self.event_handler.pending_rescan:
+            self.event_handler.pending_rescan = False
+            self.event_handler.rescan_and_send_changes()
 
         self.observer.schedule(self.event_handler, self.base_path, recursive=True)
         self.observer.follow_directory_symlinks = True  # Ensure symlinks are followed

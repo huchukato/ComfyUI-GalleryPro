@@ -1,5 +1,10 @@
 # Update Log
 
+## 2.7.7
+
+- Fix delete/move being denied for files inside symlinked folders: the access check now runs on the path as served (consistent with follow_symlinks), while still blocking traversal outside the gallery root
+- Fix a startup race where watchdog events fired before the initial scan could re-create already-deleted files in the UI
+
 ## 2.7.6
 
 - Fix deleted files reappearing in the gallery: scan results no longer keep ghost entries for files removed mid-scan, and the UI refreshes right after a delete batch
