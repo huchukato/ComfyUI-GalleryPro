@@ -82,6 +82,9 @@ def buildMetadata(image_path):
             if v is not None:
                 try:
                     metadata[str(tag)] = str(v)
+                    # A1111/Civitai generation info rides in UserComment
+                    if tag == "UserComment":
+                        metadata["parameters"] = str(v)
                 except Exception as e:
                     print(f"Warning: Error converting EXIF tag {tag} to string: {e}")
                     metadata[str(tag)] = "Error decoding value" # Handle encoding errors

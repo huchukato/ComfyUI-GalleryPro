@@ -1,5 +1,10 @@
 # Update Log
 
+
+## 2.7.8
+
+- Read A1111/Civitai generation info: files saved by Pixaroma-style nodes (or any "parameters" chunk / JPEG UserComment) now populate Model, prompts, Sampler, Scheduler, Steps, CFG, Seed and LoRAs in the info panel
+
 ## 2.7.7
 
 - Fix delete/move being denied for files inside symlinked folders: the access check now runs on the path as served (consistent with follow_symlinks), while still blocking traversal outside the gallery root

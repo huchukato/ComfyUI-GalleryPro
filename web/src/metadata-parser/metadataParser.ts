@@ -1,5 +1,6 @@
 // Utility to parse and format metadata for the Gallery preview
 import { isPlainPromptString } from './heuristicMetadataParser';
+import { extractByParameters } from './parametersMetadataParser';
 import { extractByPrompt } from './promptMetadataParser';
 import type { FileDetails, Metadata } from '../types';
 import { isNegativePrompt, isPositivePrompt } from './validator';
@@ -88,7 +89,7 @@ export function parseComfyMetadata(metadata: Metadata): Record<string, string> {
         loras: null
     };
     // List of passes in order (prompt, workflow, fallback)
-    const passes: MetadataExtractionPass[] = [extractByPrompt, extractByWorkflow, extractPlaceholders];
+    const passes: MetadataExtractionPass[] = [extractByPrompt, extractByWorkflow, extractByParameters, extractPlaceholders];
     // For each field, try each pass in order until a value is found
     for (const key of Object.keys(fields) as (keyof MetadataFields)[]) {
         for (const pass of passes) {
